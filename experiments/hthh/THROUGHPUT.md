@@ -1,5 +1,7 @@
 # Running multiple MiMA members on a Ryzen 5 3600
 
+The [follow-up 30-minute test](SUSTAINED.md) found that 6 × 1 peaked at 91.375°C and 3 × 4 stopped after 104.85 seconds. The short trials below cover only the initial warm-up.
+
 Three concurrent jobs with four MPI ranks each had the highest measured rate at **15.37 model years per day** over two simulated days. Only the 3 × 4 batch that started after several idle hours finished. Both other two-day attempts reached the benchmark cutoff. The rate excludes interrupted work and cooling time.
 
 **For planning, use six one-rank jobs, each pinned to its own physical core.** Both groups finished, averaging 13.79 model years per day in the main loop, 21.9% above one eight-rank job. This reduces the estimate for 30 matched pairs by 9.5 days. The three two-rank jobs kept the peak temperature lower with less memory use. For one long continuous control, eight ranks on a single job still give the shortest tested time per member.

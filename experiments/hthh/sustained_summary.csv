@@ -1,0 +1,3 @@
+layout,status,elapsed_s,samples,median_gap_s,max_gap_s,start_c,peak_c,end_c,first_90_s,last_30s_mean_c,min_available_mib,model_hours,observed_years_per_day
+6x1,duration reached,1800.0013,17762,0.1013,0.1065,41.875,91.375,90.75,259.8143,90.67,7712,2789,15.494
+3x4,temperature cutoff,104.8493,1032,0.1014,0.1085,42.0,92.0,92.0,52.1431,91.333,8721,159,15.165

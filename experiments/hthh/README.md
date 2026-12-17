@@ -1,6 +1,6 @@
 # Hunga Tonga experiment with WACCM water vapour and ozone
 
-**Status** — A matched two-day CTRL and 125 Tg pilot passed on four MPI processes. Only the pilot has been integrated. The monthly stream, year boundaries, original author code equivalence, decadal stability and agreement with the published results remain unverified.
+**Status** — A matched two-day CTRL and 125 Tg pilot passed on four MPI processes. Short pilot and performance tests have been run. The monthly stream, year boundaries, original author code equivalence, decadal stability and agreement with the published results remain unverified.
 
 [Jucker, Lucas and Dutta (2024)](https://doi.org/10.1175/JCLI-D-23-0437.1) prescribed monthly WACCM gases in MiMA radiation. Moist dynamics remain interactive. The 125 Tg injection belongs to the source WACCM experiment. Do not inject a second pulse into MiMA. Use T42, 128 × 64 points, 40 levels, a 360-day calendar, 600 s steps, full-longitude RRTMG, 390 ppm CO₂ and a 1370 W/m² solar constant. The author-supplied SH benchmark namelists set the surface, ocean heat transport, topography and gravity-wave drag.
 
@@ -93,7 +93,7 @@ Launch that directory with the same run.sh. From 480 CTRL months, use zero-based
 
 ## Timing and capacity
 
-For the later tests on the same host, see [single-member scaling](MPI-scaling.md) and [concurrent ensemble throughput, validation and temperature limits](THROUGHPUT.md). The estimates below describe the original four-rank pilot.
+For the later tests on the same host, see [single-member scaling](MPI-scaling.md), [concurrent ensemble throughput](THROUGHPUT.md) and [30-minute temperature tests](SUSTAINED.md). The estimates below describe the original four-rank pilot.
 
 A Ryzen 5 3600 with six physical cores, four MPI ranks and one OpenMP thread per rank ran the two cases sequentially. The 0037 pilot advanced from 0039-01-01 to 0039-01-03, 288 steps per arm. Main-loop seconds were 54.462 for CTRL and 54.754 for both. Multiply by 180 and divide by 3600 to obtain 2.72 and 2.74 hours per 360-day year. Peak reported memory was about 212 MB per rank. These are short extrapolations. Allow at least 20% extra time for planning, then update after longer tests. Running more concurrent jobs on the same host may increase contention.
 
