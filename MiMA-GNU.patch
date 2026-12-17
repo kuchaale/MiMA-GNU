@@ -1,0 +1,335 @@
+diff --git a/.gitignore b/.gitignore
+index d0e9cd6..61a3ca5 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -32,3 +32,9 @@ simple_jobscript*
+ bin/mppnccombine.nyu
+ 
+ .DS_Store
++
++# Local CMake builds and experiment output
++/build/
++/build-gnu/
++/run-short.*/
++/run-full.*/
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 498c0a3..73d8006 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,10 +1,5 @@
+-cmake_minimum_required(VERSION 3.2)
+-#policy CMP0076 - target_sources source files are relative to file where target_sources is run
+-cmake_policy (SET CMP0076 NEW)
++cmake_minimum_required(VERSION 3.13)
+ 
+-# MiMA claims to only compile with ifort / icc currently.
+-set ( CMAKE_Fortran_COMPILER "ifort" )
+-set ( CMAKE_C_COMPILER "icc" )
+ project(MiMA Fortran C)
+ 
+ if(NOT CMAKE_BUILD_TYPE)
+@@ -15,8 +10,7 @@ endif()
+ add_executable ( mima.x )
+ target_include_directories( mima.x PUBLIC src/shared/include src/shared/mpp/include )
+ add_library( mima_c ) # The C parts of MiMA, so we can apply different options for them.
+-target_compile_definitions( mima_c PRIVATE __IFC )
+-target_compile_definitions( mima.x PRIVATE use_libMPI use_netCDF gFortran ) # gFortran appears to be unused
++target_compile_definitions( mima.x PRIVATE use_libMPI use_netCDF )
+ 
+ # Also generate the postprocessing executable
+ add_executable ( mppnccombine postprocessing/mppnccombine.c )
+@@ -29,13 +23,10 @@ if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+   set(CMAKE_INSTALL_PREFIX "${CMAKE_SOURCE_DIR}/bin" CACHE PATH "..." FORCE)
+ endif()
+ 
+-# Find MPI, OpenMP, and python libraries and link
+-find_package (MPI REQUIRED)
++# Find MPI and OpenMP libraries and link
++find_package (MPI REQUIRED COMPONENTS Fortran)
+ target_link_libraries( mima.x PRIVATE MPI::MPI_Fortran )
+ 
+-find_package (Python REQUIRED COMPONENTS Development)
+-target_link_libraries( mima.x PRIVATE Python::Python )
+-
+ find_package (OpenMP REQUIRED COMPONENTS Fortran)
+ target_link_libraries( mima.x PRIVATE OpenMP::OpenMP_Fortran )
+ 
+@@ -46,7 +37,7 @@ find_package(PkgConfig)
+ pkg_search_module(NETCDF_FORTRAN netcdf-fortran)
+ if (NETCDF_FORTRAN_FOUND)
+     set(NETCDF_LIBRARIES "${NETCDF_FORTRAN_LDFLAGS}")
+-    set(NETCDF_INCLUDES "${NETCDF_FORTRAN_INCLUDE_DIRS}")
++    set(NETCDF_INCLUDES "${NETCDF_FORTRAN_INCLUDE_DIRS}" "${NETCDF_FORTRAN_INCLUDEDIR}")
+ else()
+     set(NETCDF_F90 "YES")
+     find_package(NetCDF REQUIRED)
+@@ -86,12 +77,21 @@ add_subdirectory( src/ice_param )
+ # include/fms_platform.h
+ add_subdirectory( src/shared )
+ 
+-# Set coompile options for executable
+-target_compile_options( mima.x PRIVATE
+--fpp
+--safe-cray-ptr
+--ftz
+--assume byterecl
+--i4
+--r8
+-)
++if(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
++    target_compile_options(mima.x PRIVATE
++        # Match the Intel build: 8-byte default REAL and DOUBLE PRECISION.
++        -cpp -fcray-pointer -ffree-line-length-none
++        -fdefault-real-8 -fdefault-double-8
++    )
++    if(CMAKE_Fortran_COMPILER_VERSION VERSION_GREATER_EQUAL 10)
++        # The legacy MPI and netCDF calls use implicit interfaces.
++        target_compile_options(mima.x PRIVATE -fallow-argument-mismatch)
++    endif()
++elseif(CMAKE_Fortran_COMPILER_ID MATCHES "^Intel")
++    target_compile_definitions(mima_c PRIVATE __IFC)
++    target_compile_options(mima.x PRIVATE
++        -fpp -safe-cray-ptr -ftz -assume byterecl -i4 -r8
++    )
++else()
++    message(FATAL_ERROR "Use GNU or Intel Fortran to build MiMA")
++endif()
+diff --git a/input/input.nml b/input/input.nml
+index afb5152..3f8e351 100644
+--- a/input/input.nml
++++ b/input/input.nml
+@@ -85,7 +85,7 @@
+      qflux_width      = 16.,
+      warmpool_phase   = 140.,
+      warmpool_centr   = 0.,
+-     gulf_k       = 4.0, 
++     gulf_k       = 4,
+       gulf_amp     = 70., 
+      kuroshio_amp = 40.,
+      trop_atlantic_amp = 50.,
+diff --git a/src/atmos_param/rrtm_radiation/rrtmg_lw/gcm_model/src/mcica_random_numbers.f90 b/src/atmos_param/rrtm_radiation/rrtmg_lw/gcm_model/src/mcica_random_numbers.f90
+index cc71b34..374cf75 100644
+--- a/src/atmos_param/rrtm_radiation/rrtmg_lw/gcm_model/src/mcica_random_numbers.f90
++++ b/src/atmos_param/rrtm_radiation/rrtmg_lw/gcm_model/src/mcica_random_numbers.f90
+@@ -88,7 +88,7 @@
+   integer(kind=im), parameter :: blockSize = 624,         &
+                         M         = 397,         &
+                         MATRIX_A  = -1727483681, & ! constant vector a         (0x9908b0dfUL)
+-                        UMASK     = -2147483648, & ! most significant w-r bits (0x80000000UL)
++                        UMASK     = -2147483647 - 1, & ! most significant w-r bits (0x80000000UL)
+                         LMASK     =  2147483647    ! least significant r bits  (0x7fffffffUL)
+   ! Tempering parameters
+   integer(kind=im), parameter :: TMASKB= -1658038656, & ! (0x9d2c5680UL)
+diff --git a/src/shared/diag_manager/diag_axis.f90 b/src/shared/diag_manager/diag_axis.f90
+index 037a671..6f3d7b7 100644
+--- a/src/shared/diag_manager/diag_axis.f90
++++ b/src/shared/diag_manager/diag_axis.f90
+@@ -17,7 +17,7 @@ module diag_axis_mod
+ 
+ use mpp_domains_mod, only: domain1d, domain2d, mpp_get_compute_domain, &
+                            mpp_get_domain_components, null_domain1d, &
+-                           null_domain2d, operator(/=)
++                           null_domain2d, operator(.NE.)
+ use         fms_mod, only: error_mesg, write_version_number, lowercase, FATAL
+ implicit none
+ 
+diff --git a/src/shared/diag_manager/diag_manager.f90 b/src/shared/diag_manager/diag_manager.f90
+index f4a5f03..dff11c9 100644
+--- a/src/shared/diag_manager/diag_manager.f90
++++ b/src/shared/diag_manager/diag_manager.f90
+@@ -100,7 +100,7 @@ use  diag_output_mod, only: diag_output_init, write_axis_meta_data, &
+                             diag_field_out, diag_output_end,        &
+                             diag_flush, diag_fieldtype
+ use mpp_domains_mod, only : domain1d, domain2d, mpp_get_compute_domain, null_domain1d,&
+-     null_domain2d, operator(/=), mpp_modify_domain, mpp_get_domain_components
++     null_domain2d, operator(.NE.), mpp_modify_domain, mpp_get_domain_components
+ implicit none
+ private
+ 
+diff --git a/src/shared/diag_manager/diag_output.f90 b/src/shared/diag_manager/diag_output.f90
+index 13cefaa..ba04031 100644
+--- a/src/shared/diag_manager/diag_output.f90
++++ b/src/shared/diag_manager/diag_output.f90
+@@ -19,7 +19,7 @@ use       mpp_io_mod, only: axistype, fieldtype, mpp_io_init,     &
+ 
+ use  mpp_domains_mod, only: domain1d, domain2d, mpp_define_domains, mpp_get_pelist,&
+                             mpp_get_global_domain, mpp_get_compute_domains, &
+-                            null_domain1d, null_domain2d, operator(/=), mpp_get_layout
++                            null_domain1d, null_domain2d, operator(.NE.), mpp_get_layout
+ use mpp_mod, only         : mpp_npes, mpp_pe
+ use    diag_axis_mod, only: diag_axis_init, get_diag_axis,           &
+                             get_axis_length, get_axis_global_length, &
+diff --git a/src/shared/field_manager/field_manager.F90 b/src/shared/field_manager/field_manager.F90
+index 2b166ef..7e32e25 100644
+--- a/src/shared/field_manager/field_manager.F90
++++ b/src/shared/field_manager/field_manager.F90
+@@ -3805,7 +3805,7 @@ character(len=64), parameter :: note_header  = '==>Note from ' // trim(module_na
+ character (len=fm_field_name_len)  :: name
+ character (len=fm_field_name_len),                          &
+         dimension(:), allocatable  :: names
+-character (len=fm_type_name_len)   :: field_type
++character (len=fm_type_name_len)   :: entry_type
+ integer                            :: count
+ integer                            :: error
+ integer                            :: index
+@@ -3891,7 +3891,7 @@ if (dim .eq. 1) then  !{
+     return
+   endif  !}
+   count = 0
+-  do while (fm_loop_over_list(lists(1), name, field_type, index))  !{
++  do while (fm_loop_over_list(lists(1), name, entry_type, index))  !{
+     count = count + 1
+     return_p%names(count) = name
+   enddo  !}
+@@ -3912,7 +3912,7 @@ endif  !}
+ !        occur in all of the other lists. If so, then save the name
+ !
+ count = 0
+-do while (fm_loop_over_list(lists(shortest), name, field_type, index))  !{
++do while (fm_loop_over_list(lists(shortest), name, entry_type, index))  !{
+   found = .true.
+   do n = 1, dim  !{
+     if (n .ne. shortest) then   !{
+diff --git a/src/shared/fms/fms_io.F90 b/src/shared/fms/fms_io.F90
+index 84543ba..9ddd6c8 100644
+--- a/src/shared/fms/fms_io.F90
++++ b/src/shared/fms/fms_io.F90
+@@ -82,7 +82,7 @@ use mpp_io_mod, only : mpp_open, mpp_close, mpp_io_init, mpp_io_exit, &
+ use mpp_domains_mod, only : domain2d, domain1d, mpp_get_domain_components, &
+      mpp_get_compute_domain, mpp_get_data_domain, &
+      mpp_get_global_domain, NULL_DOMAIN1D, &
+-     NULL_DOMAIN2D, mpp_global_field, operator( == )
++     NULL_DOMAIN2D, mpp_global_field, operator(.EQ.)
+   
+ use mpp_mod, only : mpp_error, FATAL, NOTE, mpp_pe, mpp_root_pe, mpp_npes, &
+      stdlog, stdout, mpp_broadcast, ALL_PES, &
+diff --git a/src/shared/mpp/include/mpp_comm_mpi.inc b/src/shared/mpp/include/mpp_comm_mpi.inc
+index 1778c71..f41b2ba 100644
+--- a/src/shared/mpp/include/mpp_comm_mpi.inc
++++ b/src/shared/mpp/include/mpp_comm_mpi.inc
+@@ -135,7 +135,7 @@ subroutine mpp_exit()
+              write( stdout(),'(a)' )'   ... see mpp_clock.out.#### for details on individual PEs.'
+         write( stdout(),'(/32x,a)' ) '          tmin          tmax          tavg          tstd  tfrac grain pemin pemax'
+      end if
+-     call FLUSH( stdout(), istat )
++     flush(stdout(), iostat=istat)
+      call mpp_sync()
+      do i = 1,clock_num
+         if( .NOT.ANY(peset(clocks(i)%peset_num)%list(:).EQ.pe) )cycle
+diff --git a/src/shared/mpp/include/mpp_util_mpi.inc b/src/shared/mpp/include/mpp_util_mpi.inc
+index 051a1bf..ab97669 100644
+--- a/src/shared/mpp/include/mpp_util_mpi.inc
++++ b/src/shared/mpp/include/mpp_util_mpi.inc
+@@ -36,7 +36,7 @@ subroutine mpp_error_basic( errortype, errormsg )
+      write( stderr(),'(/a/)' )trim(text)
+      write( stdout(),'(/a/)' )trim(text)
+      if( errortype.EQ.FATAL .OR. warnings_are_fatal )then
+-        call FLUSH(stdout(),istat)
++        flush(stdout(), iostat=istat)
+ #ifdef sgi_mipspro
+         call TRACE_BACK_STACK_AND_PRINT()
+ #endif
+diff --git a/src/shared/mpp/mpp.F90 b/src/shared/mpp/mpp.F90
+index af549d4..7cfece2 100644
+--- a/src/shared/mpp/mpp.F90
++++ b/src/shared/mpp/mpp.F90
+@@ -328,7 +328,7 @@ program test   !test various aspects of mpp_mod
+   print *, 'pe, max(pe+1)=', pe, a(1)
+   !pelist check
+   call mpp_sync()
+-  call flush(stdout(),istat)
++  flush(stdout(), iostat=istat)
+   if( npes.GE.2 )then
+      if( pe.EQ.root )print *, 'Test of pelists: bcast, sum and max using PEs 0...npes-2 (excluding last PE)'
+      call mpp_declare_pelist( (/(i,i=0,npes-2)/) )
+diff --git a/src/shared/mpp/mpp_domains_comm.F90 b/src/shared/mpp/mpp_domains_comm.F90
+index af65f49..9a4481f 100644
+--- a/src/shared/mpp/mpp_domains_comm.F90
++++ b/src/shared/mpp/mpp_domains_comm.F90
+@@ -76,7 +76,7 @@ module mpp_domains_comm_mod
+       integer,                                save :: a_sort_len=0        ! len sorted memory list
+       integer,                                save :: n_addrs=0           ! num memory addresses used
+ 
+-      integer, parameter :: ADDR2_BASE=Z'0000000000010000'
++      integer, parameter :: ADDR2_BASE=int(Z'0000000000010000')
+       integer, parameter :: MAX_ADDRS2=128
+       integer(LONG_KIND),dimension(MAX_ADDRS2),save :: addrs2_sorted=-9999  ! list of sorted local addrs
+       integer,           dimension(MAX_ADDRS2),save :: addrs2_idx=-9999     ! idx of addr2 assoicated w/ d_comm
+@@ -101,10 +101,10 @@ module mpp_domains_comm_mod
+       integer,                                         save           :: n_comm=0            ! num communicators used
+ 
+ !     integer(LONG_KIND), parameter :: GT_BASE=2**8
+-      integer(LONG_KIND), parameter :: GT_BASE=Z'0000000000000100'  ! Workaround for 64bit int init problem
++      integer(LONG_KIND), parameter :: GT_BASE=int(Z'0000000000000100', LONG_KIND)  ! Workaround for 64bit int init problem
+ 
+ !     integer(LONG_KIND), parameter :: KE_BASE=2**48
+-      integer(LONG_KIND), parameter :: KE_BASE=Z'0001000000000000'  ! Workaround for 64bit int init problem
++      integer(LONG_KIND), parameter :: KE_BASE=int(Z'0001000000000000', LONG_KIND)  ! Workaround for 64bit int init problem
+ 
+ 
+ contains
+diff --git a/src/shared/mpp/mpp_io_misc.F90 b/src/shared/mpp/mpp_io_misc.F90
+index 50038d2..09725a8 100644
+--- a/src/shared/mpp/mpp_io_misc.F90
++++ b/src/shared/mpp/mpp_io_misc.F90
+@@ -194,7 +194,7 @@ contains
+       end if
+ !close all open fortran units
+       do unit = unit_begin,unit_end
+-         if( mpp_file(unit)%opened )call FLUSH(unit,istat)
++         if( mpp_file(unit)%opened )flush(unit, iostat=istat)
+       end do
+       if( dosync )call mpp_sync()
+       do unit = unit_begin,unit_end
+diff --git a/src/shared/mpp/mpp_parameter.F90 b/src/shared/mpp/mpp_parameter.F90
+index 774d0ac..d062682 100644
+--- a/src/shared/mpp/mpp_parameter.F90
++++ b/src/shared/mpp/mpp_parameter.F90
+@@ -72,7 +72,7 @@ module mpp_parameter_mod
+ ! combination with the flag parameter defined above to create a unique identifier for
+ ! each Domain+flags combination. Therefore, the value of any flag must not exceed DOMAIN_ID_BASE.
+ ! integer(LONG_KIND), parameter :: DOMAIN_ID_BASE=INT( 2**(4*LONG_KIND),KIND=LONG_KIND )
+-  integer(LONG_KIND), parameter :: DOMAIN_ID_BASE=Z'0000000100000000' ! Workaround for 64bit init problem
++  integer(LONG_KIND), parameter :: DOMAIN_ID_BASE=int(Z'0000000100000000', LONG_KIND) ! Workaround for 64bit init problem
+   integer, parameter :: NON_BITWISE_EXACT_SUM=0
+   integer, parameter :: BITWISE_EXACT_SUM=1
+   integer, parameter :: MPP_DOMAIN_TIME=MPP_DEBUG+1
+diff --git a/src/shared/mpp/mpp_util.F90 b/src/shared/mpp/mpp_util.F90
+index df0f550..18acc6e 100644
+--- a/src/shared/mpp/mpp_util.F90
++++ b/src/shared/mpp/mpp_util.F90
+@@ -210,7 +210,7 @@ contains
+        write(this_pe,'(a,i4.4,a)') '.',pe,'.out'
+        inquire( file=trim(configfile)//this_pe, opened=opened )
+        if( opened )then
+-          call FLUSH(log_unit,istat)
++          flush(log_unit, iostat=istat)
+        else
+           log_unit=get_unit()
+           open( unit=log_unit, status='UNKNOWN', file=trim(configfile)//this_pe, position='APPEND', err=10 )
+diff --git a/src/shared/random_numbers/MersenneTwister.f90 b/src/shared/random_numbers/MersenneTwister.f90
+index 885ec4f..ddca308 100644
+--- a/src/shared/random_numbers/MersenneTwister.f90
++++ b/src/shared/random_numbers/MersenneTwister.f90
+@@ -79,7 +79,7 @@ module MersenneTwister_mod
+   integer, parameter :: blockSize = 624,         &
+                         M         = 397,         &
+                         MATRIX_A  = -1727483681, & ! constant vector a         (0x9908b0dfUL)
+-                        UMASK     = -2147483648, & ! most significant w-r bits (0x80000000UL)
++                        UMASK     = -2147483647 - 1, & ! most significant w-r bits (0x80000000UL)
+                         LMASK     =  2147483647    ! least significant r bits  (0x7fffffffUL)
+   ! Tempering parameters
+   integer, parameter :: TMASKB= -1658038656, & ! (0x9d2c5680UL)
+diff --git a/src/shared/time_interp/time_interp_external.F90 b/src/shared/time_interp/time_interp_external.F90
+index 4036c76..dc85e92 100644
+--- a/src/shared/time_interp/time_interp_external.F90
++++ b/src/shared/time_interp/time_interp_external.F90
+@@ -494,7 +494,7 @@ module time_interp_external_mod
+              
+          do j=1,ntime-1
+             if (field(num_fields)%time(j) >= field(num_fields)%time(j+1)) then
+-               write(msg,'(A,i)') "times not monotonically increasing. Filename: " &
++               write(msg,'(A,i0)') "times not monotonically increasing. Filename: " &
+                     //TRIM(file)//"  field:  "//TRIM(fieldname)//" timeslice: ", j
+                call mpp_error(FATAL, TRIM(msg))
+             endif

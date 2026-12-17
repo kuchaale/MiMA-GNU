@@ -1,0 +1,316 @@
+{
+  "metrics": {
+    "surface_temperature_K": 285.017666525423,
+    "precip_mm_day": 2.492039278114312,
+    "water_mm": 16.929401068216823,
+    "mean_ps_Pa": 97183.21776085177,
+    "pressure_span_Pa": 0.00022111405269242823,
+    "pressure_end_minus_first_Pa": -5.830713780596852e-05,
+    "first30_K": 282.79092408256963,
+    "last30_K": 284.54795484646064,
+    "water_day1_mm": 0.17751856567636737,
+    "water_day360_mm": 16.98858495992006,
+    "log_precip_mm_day": 2.492,
+    "log_evap_mm_day": 2.539,
+    "netcdf_minus_log_precip_mm_day": 3.9278114312146784e-05,
+    "initial_water_mm": 0.01983331020408163,
+    "vapor_increase_mm": 16.96875164971598,
+    "log_evap_minus_precip_mm": 16.920000000000055,
+    "budget_residual_mm": 0.04875164971592483,
+    "runtime_seconds": 6008.069095
+  },
+  "checks": {
+    "T42 Gaussian latitudes and regular longitudes": true,
+    "40 ordered sigma layers": true,
+    "Cell bounds agree with Gaussian weights": true,
+    "daily grid matches": true,
+    "daily calendar": true,
+    "daily time axis": true,
+    "daily four complete MPI partitions": true,
+    "daily/ps shape": true,
+    "daily/ucomp shape": true,
+    "daily/temp shape": true,
+    "daily/sphum shape": true,
+    "daily merged values match all ranks": true,
+    "davg grid matches": true,
+    "davg calendar": true,
+    "davg time axis": true,
+    "davg complete contiguous intervals": true,
+    "davg four complete MPI partitions": true,
+    "davg/t_surf shape": true,
+    "davg/precip shape": true,
+    "davg merged values match all ranks": true,
+    "dext grid matches": true,
+    "dext calendar": true,
+    "dext time axis": true,
+    "dext complete contiguous intervals": true,
+    "dext four complete MPI partitions": true,
+    "dext/t_surf_min shape": true,
+    "dext/t_surf_max shape": true,
+    "dext/precip_max shape": true,
+    "dext merged values match all ranks": true,
+    "avg grid matches": true,
+    "avg calendar": true,
+    "avg time axis": true,
+    "avg complete contiguous intervals": true,
+    "avg four complete MPI partitions": true,
+    "avg/temp shape": true,
+    "avg/ucomp shape": true,
+    "avg/sphum shape": true,
+    "avg merged values match all ranks": true,
+    "No missing or non-finite fields": true,
+    "Within declared NetCDF ranges": true,
+    "Positive pressure": true,
+    "Specific humidity between zero and one": true,
+    "Nonnegative precipitation": true,
+    "Temperature mean within daily extremes": true,
+    "Precipitation mean below or at maximum": true,
+    "Declared precipitation units": true,
+    "No fatal error reported": true,
+    "360 daily progress entries": true,
+    "Restart at start of year 2": true,
+    "atmos_coupled restart readable": true,
+    "atmosphere restart readable": true,
+    "physics_driver restart readable": true,
+    "simple_surface restart readable": true,
+    "spectral_dynamics restart readable": true,
+    "spectral_physics restart readable": true,
+    "NetCDF precipitation matches rounded model log": true,
+    "Vapor increase consistent with rounded evaporation minus precipitation": true
+  },
+  "field_statistics": {
+    "daily/ps": {
+      "samples": 2949120,
+      "invalid": 0,
+      "outside_declared_range": 0,
+      "units": "pascals",
+      "min": 48182.17578125,
+      "min_at": {
+        "latitude": 32.09194564819336,
+        "longitude_east": 90.0,
+        "day": 63
+      },
+      "max": 104715.1640625,
+      "max_at": {
+        "latitude": 82.31291198730469,
+        "longitude_east": 78.75,
+        "day": 66
+      }
+    },
+    "daily/ucomp": {
+      "samples": 117964800,
+      "invalid": 0,
+      "outside_declared_range": 0,
+      "units": "m/sec",
+      "min": -124.03315734863281,
+      "min_at": {
+        "latitude": 40.46364974975586,
+        "longitude_east": 36.5625,
+        "day": 105,
+        "nominal_hPa": 0.17819172143936157
+      },
+      "max": 225.75833129882812,
+      "max_at": {
+        "latitude": -54.41619873046875,
+        "longitude_east": 33.75,
+        "day": 221,
+        "nominal_hPa": 0.5561893582344055
+      }
+    },
+    "daily/temp": {
+      "samples": 117964800,
+      "invalid": 0,
+      "outside_declared_range": 0,
+      "units": "deg_k",
+      "min": 167.70394897460938,
+      "min_at": {
+        "latitude": -1.395306944847107,
+        "longitude_east": 5.625,
+        "day": 351,
+        "nominal_hPa": 92.42645263671875
+      },
+      "max": 349.3728942871094,
+      "max_at": {
+        "latitude": -9.767145156860352,
+        "longitude_east": 289.6875,
+        "day": 288,
+        "nominal_hPa": 0.5561893582344055
+      }
+    },
+    "daily/sphum": {
+      "samples": 117964800,
+      "invalid": 0,
+      "outside_declared_range": 0,
+      "units": "kg/kg",
+      "min": 1.672195111268593e-07,
+      "min_at": {
+        "latitude": -1.395306944847107,
+        "longitude_east": 5.625,
+        "day": 351,
+        "nominal_hPa": 92.42645263671875
+      },
+      "max": 0.017540238797664642,
+      "max_at": {
+        "latitude": 26.51076889038086,
+        "longitude_east": 64.6875,
+        "day": 217,
+        "nominal_hPa": 970.5498046875
+      }
+    },
+    "davg/t_surf": {
+      "samples": 2949120,
+      "invalid": 0,
+      "outside_declared_range": 0,
+      "units": "deg_k",
+      "min": 185.9274444580078,
+      "min_at": {
+        "latitude": -82.31291198730469,
+        "longitude_east": 56.25,
+        "day": 273
+      },
+      "max": 310.2829284667969,
+      "max_at": {
+        "latitude": 12.557756423950195,
+        "longitude_east": 0.0,
+        "day": 240
+      }
+    },
+    "davg/precip": {
+      "samples": 2949120,
+      "invalid": 0,
+      "outside_declared_range": 0,
+      "units": "kg/m2/s",
+      "min": 0.0,
+      "min_at": {
+        "latitude": -87.86380004882812,
+        "longitude_east": 0.0,
+        "day": 1
+      },
+      "max": 0.0015663944650441408,
+      "max_at": {
+        "latitude": 37.67308807373047,
+        "longitude_east": 120.9375,
+        "day": 296
+      }
+    },
+    "dext/t_surf_min": {
+      "samples": 2949120,
+      "invalid": 0,
+      "outside_declared_range": 0,
+      "units": "deg_k",
+      "min": 185.88999938964844,
+      "min_at": {
+        "latitude": -82.31291198730469,
+        "longitude_east": 56.25,
+        "day": 273
+      },
+      "max": 309.7906494140625,
+      "max_at": {
+        "latitude": 12.557756423950195,
+        "longitude_east": 0.0,
+        "day": 240
+      }
+    },
+    "dext/t_surf_max": {
+      "samples": 2949120,
+      "invalid": 0,
+      "outside_declared_range": 0,
+      "units": "deg_k",
+      "min": 185.95001220703125,
+      "min_at": {
+        "latitude": -82.31291198730469,
+        "longitude_east": 56.25,
+        "day": 273
+      },
+      "max": 310.8147277832031,
+      "max_at": {
+        "latitude": 12.557756423950195,
+        "longitude_east": 0.0,
+        "day": 240
+      }
+    },
+    "dext/precip_max": {
+      "samples": 2949120,
+      "invalid": 0,
+      "outside_declared_range": 0,
+      "units": "kg/m2/s",
+      "min": 0.0,
+      "min_at": {
+        "latitude": -87.86380004882812,
+        "longitude_east": 0.0,
+        "day": 1
+      },
+      "max": 0.0017809675773605704,
+      "max_at": {
+        "latitude": 37.67308807373047,
+        "longitude_east": 123.75,
+        "day": 296
+      }
+    },
+    "avg/temp": {
+      "samples": 327680,
+      "invalid": 0,
+      "outside_declared_range": 0,
+      "units": "deg_k",
+      "min": 195.5447998046875,
+      "min_at": {
+        "latitude": 6.97653341293335,
+        "longitude_east": 129.375,
+        "nominal_hPa": 111.99870300292969
+      },
+      "max": 293.26641845703125,
+      "max_at": {
+        "latitude": 9.767145156860352,
+        "longitude_east": 140.625,
+        "nominal_hPa": 970.5498046875
+      }
+    },
+    "avg/ucomp": {
+      "samples": 327680,
+      "invalid": 0,
+      "outside_declared_range": 0,
+      "units": "m/sec",
+      "min": -20.79247283935547,
+      "min_at": {
+        "latitude": 9.767145156860352,
+        "longitude_east": 84.375,
+        "nominal_hPa": 111.99870300292969
+      },
+      "max": 51.03200912475586,
+      "max_at": {
+        "latitude": -62.787353515625,
+        "longitude_east": 25.3125,
+        "nominal_hPa": 1.5704522132873535
+      }
+    },
+    "avg/sphum": {
+      "samples": 327680,
+      "invalid": 0,
+      "outside_declared_range": 0,
+      "units": "kg/kg",
+      "min": 1.730117219267413e-06,
+      "min_at": {
+        "latitude": -85.09652709960938,
+        "longitude_east": 30.9375,
+        "nominal_hPa": 75.9519271850586
+      },
+      "max": 0.010863221250474453,
+      "max_at": {
+        "latitude": 15.34836483001709,
+        "longitude_east": 135.0,
+        "nominal_hPa": 970.5498046875
+      }
+    }
+  },
+  "sha256": {
+    "atmos_daily.nc": "f321acab902056f9241ca323f8b339a57bba9776dce076f17dfaf988befdb82d",
+    "atmos_davg.nc": "880bcc5b4a2c89d1c65a665666284bef6b075b5b7e3377e9b7d14b75838bd467",
+    "atmos_dext.nc": "8c7dfe57c7cddca656c52460082be311c61ef3c55c43d974f598862e7674339b",
+    "atmos_avg.nc": "8ba1e0fd2a8e0cbf815c7d95f1790a126b3f796680b7ab710123b62b233a586e",
+    "input.nml": "18333232285cd48a081b1a0d1df35df4f94cca851649646824d30eb63fa7f283",
+    "diag_table": "b681b8a4396762f2767fe6de13cf6449db2e4bb4ca1e1f4a3a6881aac0e2df78",
+    "field_table": "e699bf55d4b258d02372c5c676ca03836b7be21c630074ad8a3d94a2718fb2ab",
+    "model.log": "e9d629a029179c91e2c095a9c0552e6c7a4910ec29714bbc37424641edabac64",
+    "RESTART/coupler.res": "31b5608ab7b627a2122abd87b716b38b3caa51fd01365e31ef667bc289131de3"
+  }
+}

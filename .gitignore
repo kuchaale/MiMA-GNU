@@ -1,0 +1,11 @@
+/MiMA/
+/build*/
+/run-full.*/
+/run-short.*/
+/.venv/
+/results/
+*.nc
+*.nc.[0-9][0-9][0-9][0-9]
+__pycache__/
+*.pyc
+/.prepare.*/
