@@ -93,6 +93,8 @@ Launch that directory with the same run.sh. From 480 CTRL months, use zero-based
 
 ## Timing and capacity
 
+For the later tests on the same host, see [single-member scaling](MPI-scaling.md) and [concurrent ensemble throughput, validation and temperature limits](THROUGHPUT.md). The estimates below describe the original four-rank pilot.
+
 A Ryzen 5 3600 with six physical cores, four MPI ranks and one OpenMP thread per rank ran the two cases sequentially. The 0037 pilot advanced from 0039-01-01 to 0039-01-03, 288 steps per arm. Main-loop seconds were 54.462 for CTRL and 54.754 for both. Multiply by 180 and divide by 3600 to obtain 2.72 and 2.74 hours per 360-day year. Peak reported memory was about 212 MB per rank. These are short extrapolations. Allow at least 20% extra time for planning, then update after longer tests. Running more concurrent jobs on the same host may increase contention.
 
 | Scenario | Model years | Elapsed days | Monthly merged GB | Default daily merged GB |
